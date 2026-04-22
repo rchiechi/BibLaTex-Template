@@ -12,6 +12,7 @@
 *.swp
 *.run.xml
 *.tks
+*-SAVE-ERROR
 .claude
 ziplatex/tmp
 manuscript\.pdf
