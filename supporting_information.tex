@@ -1,10 +1,12 @@
 % !TEX TS-program = pdflatexmk
 % Load the rcclab class pass bibstyle=<style> to change biblatex style (chem-acs, chem-rsc, chem-angew, etc.)
-% Pass articletitle=true to turn on article titles in the bibliography.
-% e.g., \documentclass[bibstyle=chem-rsc,articletitle=true]{rcclab}
+% Pass articletitle=false to turn off article titles in the bibliography.
+% \cref/\Cref follow the publisher of bibstyle (e.g., "Fig. 1" for chem-rsc, "Figure 1" for chem-acs);
+% override with refstyle=full|fig|abbrev.
+% e.g., \documentclass[bibstyle=chem-rsc,articletitle=false]{rcclab}
 \documentclass[suppinfo]{rcclab}
 % head.tex contains useful packages and macros
-\include{head}
+\input{head}
 \usepackage[section]{placeins}
 % Place all figures for the SI in the directory figures/SI
 \graphicspath{{figures/SI/}}
@@ -31,7 +33,7 @@ Some supporting information.\autocite{Chiechi2008}
 
 \section{Another Section}
 
-Some exciting results in Fig. \ref{fig:usefulplot}.
+Some exciting results in \cref{fig:usefulplot}.
 
 
 \begin{figure}

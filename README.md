@@ -5,13 +5,19 @@ BibLaTex-Template defines a class and provides example files for writing scienti
 A LaTeX class for writing articles.
 Customize with `\documentclass[key=value]{rcclab}`
 rcclab class keys:
-- bibstyle (*e.g.,* chem-acs)
-- articletitle (bool) show article titles in bibliography
+- bibstyle (*e.g.,* chem-acs, chem-rsc, chem-angew, chem-biochem, nature, phys)
+- refstyle (auto, full, fig, abbrev) how `\cref` names things mid-sentence; `\Cref` always spells out *Figure*, *Equation*, *etc.*
+  - auto (default) picks from bibstyle: chem-rsc and nature → fig; phys → abbrev; everything else → full
+  - full: *Figure 1*, *Equation (1)*, *Section 1* (ACS, Wiley)
+  - fig: *Fig. 1*, *Equation (1)*, *Section 1* (RSC, Nature)
+  - abbrev: *Fig. 1*, *Eq. (1)*, *Sec. 1* (AIP/APS)
+- articletitle (bool, default true) show article titles in bibliography
 - articledoi (bool) show DOIs in bibliography
 - articleurl (bool) show URLs in bibliography
 - maxauthors (int) how many authors to list before truncating with et al.
 - numberedsubsections (bool) numbered sections
 - stixfont (bool) use the [stix font](https://www.stixfonts.org/) instead of computer modern
+- suppinfo (bool) format as Supporting Information (S-numbered pages, figures, tables, sections and equations)
 
 #### Macros Defined:
 
@@ -23,16 +29,16 @@ Colors:
 
 Latin abbreviations:
 
-- \ie{ ... } _i.e.,_
-- \eg{ ... } _e.g.,_
-- \et{ ... } _et al._
+- \ie _i.e.,_
+- \eg _e.g.,_
+- \etal _et al._
 
 Template-stripped surfaces:
 
 - \ts{ Metal } _Metal<sup>TS</sup>_
 - \mica{ Metal } _Metal<sup>Mica</sup>_
-- \afp{ Metal } _Metal<sup>AFM</sup>_
-- \cp{ Metal } _Metal<sup>AFM</sup>_
+- \afm{ Metal } _Metal<sup>AFM</sup>_
+- \cp{ Metal } _Metal<sup>CP</sup>_
 
 Constants:
 

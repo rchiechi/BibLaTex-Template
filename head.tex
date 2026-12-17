@@ -17,12 +17,7 @@
 
 %% Macros %%%%%%%%%%%%%%%%%%%%%%%%%
 
-%Enables \citeum with biblatex (to output the number of a reference in normal case)
-\DeclareCiteCommand{\citenum}
-  {}
-  {\printfield{labelnumber}}
-  {}
-  {}
+% \citenum (the number of a reference in normal case) is defined in rcclab.cls
 % Examples of macros for defining molecule abbreviations
 \DeclareRobustCommand*{\Tn}[1]{\textbf{C4T#1}}
 \DeclareRobustCommand*{\TnC}{C4T\textit{n}}

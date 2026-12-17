@@ -1,13 +1,16 @@
 % Load the rcclab class pass bibstyle=<style> to change biblatex style (chem-acs, chem-rsc, chem-angew, etc.)
-% Pass articletitle=true to turn on article titles in the bibliography.
-% e.g., \documentclass[bibstyle=chem-rsc,articletitle=true]{rcclab}
+% Pass articletitle=false to turn off article titles in the bibliography.
+% \cref/\Cref follow the publisher of bibstyle (e.g., "Fig. 1" for chem-rsc, "Figure 1" for chem-acs);
+% override with refstyle=full|fig|abbrev.
+% e.g., \documentclass[bibstyle=chem-rsc,articletitle=false]{rcclab}
 \documentclass[articletitle=true]{rcclab}
 % Head.tex includes useful packages and macros  
-\include{head}
+\input{head}
 % Place all Main Tex figures in the figures/ subdirectory
 \graphicspath{{figures/}}
 % Load supporting_information.aux to use cross-references
-\externaldocument{supporting_information}
+% SI labels get an SI- prefix to avoid clashing with the main text, e.g., \cref{SI-fig:usefulplot}
+\externaldocument[SI-]{supporting_information}
 % authorlist.tex contains the list of authors
 \input{authorlist}
 

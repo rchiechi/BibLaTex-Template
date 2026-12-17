@@ -57,9 +57,6 @@
     skip=6pt
 ]{caption}
 
-% Better reference management
-\RequirePackage[capitalize,noabbrev]{cleveref}
-
 % Class options using kvoptions
 \RequirePackage{kvoptions}
 \SetupKeyvalOptions{
@@ -69,13 +66,16 @@
 
 % Bibliography options - these are critical for journal submission
 \DeclareStringOption[chem-acs]{bibstyle}[chem-acs]
-\DeclareBoolOption[false]{noarticletitle}
+\DeclareBoolOption[true]{articletitle}
+\DeclareBoolOption[false]{noarticletitle}  % Deprecated: same as articletitle=false
 \DeclareStringOption[false]{articledoi}[false]  % Many journals forbid DOIs
 \DeclareStringOption[false]{articleurl}[false]   % URLs often forbidden too
 \DeclareStringOption[100]{maxauthors}[100]
 \DeclareBoolOption[false]{suppinfo}
 \DeclareBoolOption[false]{numberedsubsections}
 \DeclareBoolOption[false]{stixfont}  % For proper scientific typography
+% Cross-reference style for \cref/\Cref: auto (follow bibstyle), full, fig, abbrev
+\DeclareStringOption[auto]{refstyle}[auto]
 
 \ProcessKeyvalOptions{rcclab}
 
@@ -88,16 +88,52 @@
 \RequirePackage{etoolbox}
 
 % Modern bibliography management with biber
+\ifboolexpr{bool{rcclab@articletitle} and not bool{rcclab@noarticletitle}}
+    {\def\rcclab@articletitleval{true}}{\def\rcclab@articletitleval{false}}
 \PassOptionsToPackage{style=\rcclab@bibstyle,
 doi=\rcclab@articledoi,
 url=\rcclab@articleurl,
 maxbibnames=\rcclab@maxauthors,
-articletitle=\ifbool{rcclab@noarticletitle}{false}{true}}{biblatex}
+articletitle=\rcclab@articletitleval}{biblatex}
 
 \RequirePackage[backend=biber,sorting=none,giveninits=true]{biblatex}
 
 % Hyperref should be loaded late
 \RequirePackage{hyperref}
+
+% Better reference management (must come after hyperref)
+% \Cref (start of sentence) always spells out the name; \cref (mid-sentence)
+% follows the publisher's house style:
+%   full   - Figure 1, Equation (1), Section 1   (ACS, Wiley; default)
+%   fig    - Fig. 1, Equation (1), Section 1     (RSC, Nature)
+%   abbrev - Fig. 1, Eq. (1), Sec. 1             (AIP/APS)
+% refstyle=auto picks one of these from bibstyle.
+\RequirePackage[capitalize,noabbrev]{cleveref}
+\newcommand*{\rcclab@figstyles}{}
+\newcommand*{\rcclab@abbrevstyles}{}
+\forcsvlist{\listadd\rcclab@figstyles}{chem-rsc,nature}
+\forcsvlist{\listadd\rcclab@abbrevstyles}{phys}
+\ifdefstring{\rcclab@refstyle}{auto}{%
+    \xifinlist{\rcclab@bibstyle}{\rcclab@figstyles}{\def\rcclab@refstyle{fig}}{%
+    \xifinlist{\rcclab@bibstyle}{\rcclab@abbrevstyles}{\def\rcclab@refstyle{abbrev}}{%
+    \def\rcclab@refstyle{full}}}%
+}{}
+\ifdefstring{\rcclab@refstyle}{full}{}{%
+\ifdefstring{\rcclab@refstyle}{fig}{%
+    \crefname{figure}{Fig.}{Figs.}\Crefname{figure}{Figure}{Figures}%
+    \crefname{subfigure}{Fig.}{Figs.}\Crefname{subfigure}{Figure}{Figures}%
+}{%
+\ifdefstring{\rcclab@refstyle}{abbrev}{%
+    \crefname{figure}{Fig.}{Figs.}\Crefname{figure}{Figure}{Figures}%
+    \crefname{subfigure}{Fig.}{Figs.}\Crefname{subfigure}{Figure}{Figures}%
+    \crefname{equation}{Eq.}{Eqs.}\Crefname{equation}{Equation}{Equations}%
+    \crefname{section}{Sec.}{Secs.}\Crefname{section}{Section}{Sections}%
+    \crefname{subsection}{Sec.}{Secs.}\Crefname{subsection}{Section}{Sections}%
+    \crefname{subsubsection}{Sec.}{Secs.}\Crefname{subsubsection}{Section}{Sections}%
+}{%
+    \ClassError{rcclab}{Unknown refstyle `\rcclab@refstyle'}%
+        {Use refstyle=auto, full, fig, or abbrev.}%
+}}}
 
 % Spacing parameters
 \setlength{\parindent}{0.39in}
@@ -230,7 +266,7 @@ articletitle=\ifbool{rcclab@noarticletitle}{false}{true}}{biblatex}
     {}
 
 % Dispersity symbol
-\ProvideTextCommand{\Dbar}{OT1}{\raisebox{0.25ex}{-}\kern-0.4em D}
+\providecommand*{\Dbar}{\raisebox{0.25ex}{-}\kern-0.4em D}
 
 % Color commands for collaborative editing
 \newcommand{\red}[1]{\textcolor{red}{#1}}
