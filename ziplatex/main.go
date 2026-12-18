@@ -140,26 +140,58 @@ func run(config Config) error {
 		if _, err := os.Stat(logFile); err == nil {
 			badChars, err := findBadChars(logFile)
 			if err == nil && len(badChars) > 0 {
-				// Only report if characters are actually found in source files
-				foundInSource := false
-				reportedChars := []string{}
+				// Characters literally present in (uncommented) .tex/.bib source
+				sourceLocs := map[string][]string{}
+				// Characters that only appear in the .bbl, traced back to the .bib
+				// (e.g. {\textemdash} in a .bib becomes a literal — in the .bbl)
+				bibLocs := map[string][]string{}
+				// Hits in fields that are never typeset (abstract etc.), per character
+				ignored := map[string]int{}
+				bblFile := strings.TrimSuffix(texFile, ".tex") + ".bbl"
 				for _, char := range badChars {
-					locations, _ := findBadCharLocations(char, ".")
-					if len(locations) > 0 {
-						foundInSource = true
-						reportedChars = append(reportedChars, char)
+					locs, skipped, _ := findBadCharLocations(char, ".")
+					ignored[char] += skipped
+					if len(locs) > 0 {
+						sourceLocs[char] = locs
+						continue
+					}
+					locs, skipped, _ = traceBadCharToBib(char, bblFile, ".")
+					ignored[char] += skipped
+					if len(locs) > 0 {
+						bibLocs[char] = locs
 					}
 				}
 
-				if foundInSource {
-					fmt.Printf("Found problematic characters in source files:\n")
-					for _, char := range reportedChars {
-						fmt.Printf("  Character '%s':\n", char)
-						locations, _ := findBadCharLocations(char, ".")
-						for _, loc := range locations {
-							fmt.Printf("    %s\n", loc)
+				printLocs := func(locsByChar map[string][]string) {
+					for _, char := range badChars {
+						if locs, ok := locsByChar[char]; ok {
+							fmt.Printf("  '%s' (U+%04X):\n", char, []rune(char)[0])
+							for _, loc := range locs {
+								fmt.Printf("    %s\n", loc)
+							}
 						}
 					}
+				}
+
+				ignoredNote := []string{}
+				for _, char := range badChars {
+					if n := ignored[char]; n > 0 {
+						ignoredNote = append(ignoredNote, fmt.Sprintf("'%s' x%d", char, n))
+					}
+				}
+				if len(ignoredNote) > 0 {
+					fmt.Printf("Ignoring bad characters in abstract/keyword fields (not typeset): %s\n",
+						strings.Join(ignoredNote, ", "))
+				}
+
+				if len(bibLocs) > 0 {
+					printYellow("Warning: problematic characters in %s come from these .bib entries:\n", bblFile)
+					printLocs(bibLocs)
+				}
+
+				if len(sourceLocs) > 0 {
+					fmt.Printf("Found problematic characters in source files:\n")
+					printLocs(sourceLocs)
 					if !config.Force {
 						return fmt.Errorf("cannot continue processing %s due to bad characters in source files", texFile)
 					}
